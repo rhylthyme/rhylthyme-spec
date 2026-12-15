@@ -7,6 +7,24 @@ new file, byte-copied to `rhylthyme-server/static/schema/` and
 newest entry says `unreleased` until `make release` publishes it and dates it
 (see the README's Releasing section).
 
+## Package 0.2.5-alpha - unreleased: schema URLs
+
+An additive amendment to the shipped program schemas, made in place on the
+same terms as 0.2.1-alpha: the new property is optional and the new keyword is
+an annotation, so every program that was valid stays valid.
+
+### Added
+- Program schemas 0.2.0-alpha and 0.3.0-alpha: `$id`, the schema's published
+  URL, `https://www.rhylthyme.com/static/schema/program_schema_<version>.json`.
+- Program schemas 0.2.0-alpha and 0.3.0-alpha: optional top-level `$schema`
+  (a string), so a program file can name its schema the standard way and
+  editors and validators can find it.
+- Python: `SCHEMA_BASE_URL`, `get_program_schema_url(version)`,
+  `program_schema_version_for(program)` (a `$schema` naming a program schema
+  file picks that version; otherwise `schemaVersion` 0.3.x picks 0.3.0-alpha
+  and anything else 0.2.0-alpha) and `get_program_schema_path_for(program)`.
+- README: "Which schema a program file uses".
+
 ## Package 0.2.4-alpha - 2026-11-06: video timelines
 
 An additive amendment to the shipped runs schema, made in place on the same

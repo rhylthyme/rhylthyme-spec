@@ -351,6 +351,29 @@ The schema enforces:
 - Duration values are positive
 - Track and step IDs are unique within their scope
 
+### Which schema a program file uses
+
+The program schemas are published at
+`https://www.rhylthyme.com/static/schema/program_schema_<version>.json`, and
+each schema's `$id` is that URL. A program file names its schema with a
+top-level `$schema` key, the standard JSON Schema link:
+
+```json
+{
+  "$schema": "https://www.rhylthyme.com/static/schema/program_schema_0.3.0-alpha.json",
+  "schemaVersion": "0.3.0-alpha",
+  "programId": "breakfast",
+  ...
+}
+```
+
+Editors that read `$schema` (VS Code, JetBrains) then complete and check the
+file as you type, and any JSON Schema validator can fetch the schema from the
+URL. Programs downloaded from rhylthyme.com carry the link. `rhylthyme
+validate` reads it too and checks the program against that version; a program
+without one is checked by its `schemaVersion` (0.3.x against 0.3.0-alpha,
+anything else against 0.2.0-alpha).
+
 ## Usage Examples
 
 ### Simple Sequential Workflow
@@ -504,6 +527,10 @@ from rhylthyme_spec import get_program_schema_path, PROGRAM_SCHEMA_VERSIONS
 get_program_schema_path()               # 0.2.0-alpha (default, unchanged)
 get_program_schema_path("0.3.0-alpha")  # current
 PROGRAM_SCHEMA_VERSIONS                 # ("0.2.0-alpha", "0.3.0-alpha")
+
+get_program_schema_url()                # the newest schema's published URL ($id)
+program_schema_version_for(program)     # the version a parsed program is checked against
+get_program_schema_path_for(program)    # ... and its schema file
 ```
 
 ### Per-instance triggers (0.3.0-alpha)
