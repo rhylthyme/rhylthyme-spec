@@ -502,3 +502,62 @@ def test_video_suggestions_schema_rejects_bad_documents(mutate):
     assert _errors(validator, document) == []  # only the mutation makes it invalid
     mutate(document)
     assert _errors(validator, document) != []
+
+
+# ------------------------------------------------- published URLs and $schema
+
+
+@pytest.mark.parametrize("version", rhylthyme_spec.PROGRAM_SCHEMA_VERSIONS)
+def test_each_program_schema_id_is_its_published_url(version):
+    schema = _load(rhylthyme_spec.get_program_schema_path(version))
+    url = rhylthyme_spec.get_program_schema_url(version)
+    assert schema["$id"] == url
+    assert url == f"https://www.rhylthyme.com/static/schema/program_schema_{version}.json"
+
+
+def test_schema_url_defaults_to_the_newest_and_refuses_unknown_versions():
+    assert rhylthyme_spec.get_program_schema_url().endswith(
+        f"program_schema_{rhylthyme_spec.PROGRAM_SCHEMA_VERSIONS[-1]}.json"
+    )
+    with pytest.raises(ValueError):
+        rhylthyme_spec.get_program_schema_url("9.9.9")
+
+
+@pytest.mark.parametrize("schema", PROGRAM_SCHEMAS)
+def test_program_schemas_accept_a_schema_link(schema):
+    validator = _validator(os.path.join(SCHEMAS_DIR, schema))
+    linked = dict(ALERT_PROGRAM, **{"$schema": rhylthyme_spec.get_program_schema_url()})
+    assert _errors(validator, linked) == []
+    assert _errors(validator, dict(ALERT_PROGRAM, **{"$schema": 3})) != []
+
+
+@pytest.mark.parametrize(
+    "program, version",
+    [
+        ({}, "0.2.0-alpha"),
+        ({"schemaVersion": "0.1.0"}, "0.2.0-alpha"),
+        ({"schemaVersion": "0.2.0-alpha"}, "0.2.0-alpha"),
+        ({"schemaVersion": "0.3.0-alpha"}, "0.3.0-alpha"),
+        ({"schemaVersion": "0.3"}, "0.3.0-alpha"),
+        ({"schemaVersion": "0.30.0"}, "0.2.0-alpha"),
+        # $schema wins over schemaVersion, from any host or a local path
+        ({"$schema": "https://www.rhylthyme.com/static/schema/program_schema_0.3.0-alpha.json",
+          "schemaVersion": "0.1.0"}, "0.3.0-alpha"),
+        ({"$schema": "../schemas/program_schema_0.2.0-alpha.json",
+          "schemaVersion": "0.3.0-alpha"}, "0.2.0-alpha"),
+        # a $schema that is not a program schema is ignored
+        ({"$schema": "http://json-schema.org/draft-07/schema#",
+          "schemaVersion": "0.3.0-alpha"}, "0.3.0-alpha"),
+        ({"$schema": 7}, "0.2.0-alpha"),
+    ],
+)
+def test_program_schema_version_for(program, version):
+    assert rhylthyme_spec.program_schema_version_for(program) == version
+    assert rhylthyme_spec.get_program_schema_path_for(program).endswith(f"program_schema_{version}.json")
+
+
+def test_a_schema_link_to_an_unshipped_version_says_so():
+    with pytest.raises(ValueError, match="9.0.0.*does not ship"):
+        rhylthyme_spec.program_schema_version_for(
+            {"$schema": "https://www.rhylthyme.com/static/schema/program_schema_9.0.0.json"}
+        )
