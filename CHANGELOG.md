@@ -7,7 +7,7 @@ new file, byte-copied to `rhylthyme-server/static/schema/` and
 newest entry says `unreleased` until `make release` publishes it and dates it
 (see the README's Releasing section).
 
-## Package 0.2.5-alpha - unreleased: schema URLs
+## Package 0.2.5-alpha - 2026-12-15: schema URLs
 
 An additive amendment to the shipped program schemas, made in place on the
 same terms as 0.2.1-alpha: the new property is optional and the new keyword is
