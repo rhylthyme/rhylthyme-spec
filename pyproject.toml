@@ -29,6 +29,11 @@ dependencies = [
     "jsonschema>=4.0.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
 [project.urls]
 Homepage = "https://github.com/rhylthyme/rhylthyme-spec"
 Repository = "https://github.com/rhylthyme/rhylthyme-spec"
